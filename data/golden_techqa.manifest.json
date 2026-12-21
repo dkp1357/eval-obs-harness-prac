@@ -1,0 +1,43 @@
+{
+  "answerable_available": 532,
+  "impossible_available": 300,
+  "kb_documents": 496,
+  "notes": "Answerable cases expect the search_kb tool. Impossible cases have no context and expect a refusal.",
+  "rows_total": 910,
+  "seed": 42,
+  "selected_answerable": [
+    "DEV_Q016",
+    "DEV_Q047",
+    "DEV_Q050",
+    "DEV_Q053",
+    "DEV_Q063",
+    "DEV_Q206",
+    "DEV_Q215",
+    "DEV_Q234",
+    "DEV_Q258",
+    "TRAIN_Q001",
+    "TRAIN_Q098",
+    "TRAIN_Q127",
+    "TRAIN_Q129",
+    "TRAIN_Q134",
+    "TRAIN_Q152",
+    "TRAIN_Q171",
+    "TRAIN_Q221",
+    "TRAIN_Q225",
+    "TRAIN_Q450",
+    "TRAIN_Q453",
+    "TRAIN_Q494",
+    "TRAIN_Q579"
+  ],
+  "selected_impossible": [
+    "DEV_Q107",
+    "DEV_Q152",
+    "DEV_Q159",
+    "DEV_Q226",
+    "DEV_Q289",
+    "TRAIN_Q102",
+    "TRAIN_Q115",
+    "TRAIN_Q265"
+  ],
+  "source": "nvidia-techqa-rag-eval.parquet"
+}

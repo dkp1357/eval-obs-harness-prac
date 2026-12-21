@@ -1,0 +1,67 @@
+services:
+  payment-service:
+    owner: payments
+    deploy:
+      version: "2.14.0"
+      previous_version: "2.13.3"
+      status: degraded
+      deployed_at: "2026-12-20T04:10:00Z"
+      commit: "9f3c1ab"
+    logs:
+      - "04:11:58Z payment-service WARN  memory usage 498Mi/512Mi"
+      - "04:12:07Z payment-service ERROR heap allocation failed: out of memory"
+      - "04:12:08Z payment-service INFO  shutting down: received SIGKILL"
+      - "04:12:09Z kubelet          WARN  container payment-service OOMKilled (exit 137)"
+      - "04:12:14Z ingress          ERROR upstream connect error: payment-service 502"
+
+  checkout-api:
+    owner: checkout
+    deploy:
+      version: "5.2.1"
+      previous_version: "5.1.9"
+      status: degraded
+      deployed_at: "2026-12-21T09:42:00Z"
+      commit: "c81de44"
+    logs:
+      - "09:44:02Z checkout-api WARN  p99 latency 1840ms (baseline 220ms)"
+      - "09:44:05Z checkout-api WARN  readiness probe failed (timeout 2s)"
+      - "09:44:09Z ingress      ERROR upstream timeout: checkout-api"
+
+  auth-service:
+    owner: identity
+    deploy:
+      version: "3.8.0"
+      previous_version: "3.8.0"
+      status: healthy
+      deployed_at: "2026-12-18T16:00:00Z"
+      commit: "77aa90e"
+    logs:
+      - "10:02:11Z auth-service ERROR timeout acquiring connection from pool"
+      - "10:02:11Z auth-service ERROR connection pool exhausted (20/20 in use)"
+      - "10:02:12Z postgres     WARN  18 sessions idle in transaction"
+
+  redis-cache:
+    owner: platform
+    deploy:
+      version: "7.2.4"
+      previous_version: "7.2.4"
+      status: healthy
+      deployed_at: "2026-11-30T12:00:00Z"
+      commit: "n/a"
+    logs:
+      - "11:15:01Z redis-cache WARN  evicted_keys=18432 in last 5m"
+      - "11:15:03Z redis-cache WARN  used_memory 4096Mi equals maxmemory 4096Mi"
+      - "11:15:04Z redis-cache ERROR OOM command not allowed when used memory > maxmemory"
+
+  search-api:
+    owner: search
+    deploy:
+      version: "1.19.0"
+      previous_version: "1.18.4"
+      status: degraded
+      deployed_at: "2026-12-21T07:05:00Z"
+      commit: "4b0fe21"
+    logs:
+      - "07:06:12Z search-api ERROR readiness probe failed: dial tcp :8080 connection refused"
+      - "07:06:20Z ingress    ERROR no healthy upstream: search-api 502"
+      - "07:06:44Z search-api INFO  started, waiting for index warmup"
