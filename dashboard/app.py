@@ -102,7 +102,7 @@ async def index_page() -> None:
             ui.label("Run Configurator").classes("text-xl font-semibold")
             with ui.grid(columns=3).classes("w-full gap-4"):
                 name_input = ui.input("Run name", value="techqa-baseline").classes("w-full")
-                endpoint_input = ui.input("Agent endpoint (Option A)", value=DEMO_AGENT_URL).classes(
+                endpoint_input = ui.input("Agent endpoint", value=DEMO_AGENT_URL).classes(
                     "w-full"
                 )
                 golden_select = ui.select(

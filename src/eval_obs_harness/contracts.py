@@ -60,7 +60,7 @@ class Usage(BaseModel):
 
 
 class AgentRequest(BaseModel):
-    """Request body sent to any HTTP agent implementing Option A."""
+    """Request body sent to any HTTP agent."""
 
     model_config = ConfigDict(extra="ignore")
 

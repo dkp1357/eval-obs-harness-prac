@@ -1,4 +1,4 @@
-"""FastAPI service exposing the demo agent over the Option A HTTP contract."""
+"""FastAPI service exposing the demo agent over the harness HTTP contract."""
 
 from __future__ import annotations
 

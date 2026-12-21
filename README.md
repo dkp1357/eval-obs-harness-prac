@@ -4,7 +4,7 @@ A framework-agnostic, self-hosted harness for evaluating and observing tool-usin
 It consists of four independently runnable pieces in one repository:
 
 1. **Harness API** (`src/eval_obs_harness/`) — FastAPI service that runs datasets of cases against any HTTP agent, enforces RPM/TPM/TPD/context budgets, grades responses, persists results, and emits OTLP telemetry.
-2. **Demo agent** (`demo_agent/`) — a dual-domain (`sre` and `techqa`) LangGraph agent exposing the Option A HTTP contract. The tool surface per domain is parameterized by `config/profiles.yaml`.
+2. **Demo agent** (`demo_agent/`) — a dual-domain (`sre` and `techqa`) LangGraph agent exposing the harness HTTP contract. The tool surface per domain is parameterized by `config/profiles.yaml`.
 3. **Dashboard** (`dashboard/`) — a NiceGUI front end that talks to the harness API over HTTP: run configurator with live budget bars, run/case drill-down, baseline-vs-candidate comparison, failed-case replay, and Grafana/Tempo deep links.
 4. **PLTG stack** (`infra/`, `docker-compose.yml`) — OpenTelemetry Collector fanning one OTLP stream out to Prometheus, Loki, and Tempo, visualized in Grafana. Application code only speaks OTLP; it never imports Prometheus/Loki/Tempo SDKs.
 
@@ -27,7 +27,7 @@ uv sync                 # dev deps (pytest, ruff, mypy, langgraph, rank-bm25, da
 Run the three local processes in separate terminals:
 
 ```bash
-uv run demo-agent          # http://localhost:8001  (agent, Option A /invoke)
+uv run demo-agent          # http://localhost:8001  (agent /invoke)
 uv run harness-api         # http://localhost:8000  (harness API)
 uv run harness-dashboard   # http://localhost:8080  (NiceGUI dashboard)
 ```
@@ -83,7 +83,7 @@ All endpoints are served by `eval_obs_harness.api:app`.
 
 A created run snapshots the submitted dataset to `data/runs/<run_id>/dataset.jsonl` and persists per-case state, so a paused or interrupted run resumes only pending cases.
 
-### Agent contract (Option A)
+### Agent contract
 
 Any HTTP service can be evaluated. The harness sends `POST <agent_endpoint>` with JSON:
 
