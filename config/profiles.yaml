@@ -1,0 +1,29 @@
+# Dual-domain demo agent profiles. Bind a different tool surface per domain.
+default_profile: techqa
+
+profiles:
+  sre:
+    domain: sre
+    tools:
+      - search_kb
+      - fetch_service_logs
+      - check_deploy_status
+    top_k: 4
+    rerank: false
+    temperature: 0.0
+    system_prompt: >
+      You are an SRE incident assistant. Diagnose the alert using the provided
+      runbooks, service logs, and deployment metadata. Be concrete about the
+      root cause and the next remediation step. Cite document ids you used.
+
+  techqa:
+    domain: techqa
+    tools:
+      - search_kb
+    top_k: 4
+    rerank: false
+    temperature: 0.0
+    system_prompt: >
+      You are a technical support assistant. Answer strictly from the retrieved
+      documentation. If the documentation does not contain the answer, say that
+      you could not find it instead of guessing. Cite document ids you used.

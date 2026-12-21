@@ -1,0 +1,15 @@
+.venv/
+.git/
+.gitignore
+data/runs/
+data/harness.db*
+data/raw/
+nvidia-techqa-rag-eval.parquet
+tests/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.env
+.DS_Store
