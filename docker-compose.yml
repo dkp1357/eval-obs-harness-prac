@@ -62,72 +62,72 @@ services:
       - loki
       - tempo
 
-  harness-api:
-    build:
-      context: .
-      target: api
-    environment:
-      HARNESS_DATABASE_URL: ${HARNESS_DATABASE_URL:-sqlite+aiosqlite:///./data/runs/harness.db}
-      HARNESS_DATA_DIR: /app/data
-      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
-      OTEL_SERVICE_NAME: eval-harness
-      GROQ_API_KEY: ${GROQ_API_KEY:-}
-      HARNESS_GRAFANA_URL: http://localhost:3000
-    volumes:
-      - harness-data:/app/data/runs
-    ports:
-      - "8000:8000"
-    depends_on:
-      otel-collector:
-        condition: service_started
+  # harness-api:
+  #   build:
+  #     context: .
+  #     target: api
+  #   environment:
+  #     HARNESS_DATABASE_URL: ${HARNESS_DATABASE_URL:-sqlite+aiosqlite:///./data/runs/harness.db}
+  #     HARNESS_DATA_DIR: /app/data
+  #     OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
+  #     OTEL_SERVICE_NAME: eval-harness
+  #     GROQ_API_KEY: ${GROQ_API_KEY:-}
+  #     HARNESS_GRAFANA_URL: http://localhost:3000
+  #   volumes:
+  #     - harness-data:/app/data/runs
+  #   ports:
+  #     - "8000:8000"
+  #   depends_on:
+  #     otel-collector:
+  #       condition: service_started
 
-  demo-agent:
-    build:
-      context: .
-      target: agent
-    environment:
-      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
-      GROQ_API_KEY: ${GROQ_API_KEY:-}
-      DEMO_AGENT_KB_DIR: /app/data/kb
-      DEMO_AGENT_FIXTURES: /app/data/fixtures/sre/services.yaml
-      DEMO_AGENT_PROFILES: /app/config/profiles.yaml
-      HF_HOME: /home/harness/.cache/huggingface
-    volumes:
-      - hf-cache:/home/harness/.cache/huggingface
-    ports:
-      - "8001:8001"
-    depends_on:
-      otel-collector:
-        condition: service_started
+  # demo-agent:
+  #   build:
+  #     context: .
+  #     target: agent
+  #   environment:
+  #     OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
+  #     GROQ_API_KEY: ${GROQ_API_KEY:-}
+  #     DEMO_AGENT_KB_DIR: /app/data/kb
+  #     DEMO_AGENT_FIXTURES: /app/data/fixtures/sre/services.yaml
+  #     DEMO_AGENT_PROFILES: /app/config/profiles.yaml
+  #     HF_HOME: /home/harness/.cache/huggingface
+  #   volumes:
+  #     - hf-cache:/home/harness/.cache/huggingface
+  #   ports:
+  #     - "8001:8001"
+  #   depends_on:
+  #     otel-collector:
+  #       condition: service_started
 
-  dashboard:
-    build:
-      context: .
-      target: dashboard
-    environment:
-      HARNESS_API_URL: http://harness-api:8000
-      GRAFANA_URL: http://localhost:3000
-      DEMO_AGENT_URL: http://demo-agent:8001/invoke
-      TEMPO_DATASOURCE_UID: tempo
-    ports:
-      - "8080:8080"
-    depends_on:
-      harness-api:
-        condition: service_started
+  # dashboard:
+  #   build:
+  #     context: .
+  #     target: dashboard
+  #   environment:
+  #     HARNESS_API_URL: http://harness-api:8000
+  #     GRAFANA_URL: http://localhost:3000
+  #     DEMO_AGENT_URL: http://demo-agent:8001/invoke
+  #     TEMPO_DATASOURCE_UID: tempo
+  #   ports:
+  #     - "8080:8080"
+  #   depends_on:
+  #     harness-api:
+  #       condition: service_started
 
-  postgres:
-    image: postgres:16-alpine
-    profiles: ["postgres"]
-    environment:
-      POSTGRES_USER: harness
-      POSTGRES_PASSWORD: harness
-      POSTGRES_DB: harness
-    volumes:
-      - pgdata:/var/lib/postgresql/data
-    ports:
-      - "5432:5432"
+  # postgres:
+  #   image: postgres:16-alpine
+  #   profiles: ["postgres"]
+  #   environment:
+  #     POSTGRES_USER: harness
+  #     POSTGRES_PASSWORD: harness
+  #     POSTGRES_DB: harness
+  #   volumes:
+  #     - pgdata:/var/lib/postgresql/data
+  #   ports:
+  #     - "5432:5432"
 
-volumes:
-  harness-data:
-  hf-cache:
-  pgdata:
+# volumes:
+  # harness-data:
+  # hf-cache:
+  # pgdata:
