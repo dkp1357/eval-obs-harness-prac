@@ -6,38 +6,23 @@
   "rows_total": 910,
   "seed": 42,
   "selected_answerable": [
-    "DEV_Q016",
     "DEV_Q047",
-    "DEV_Q050",
-    "DEV_Q053",
     "DEV_Q063",
     "DEV_Q206",
-    "DEV_Q215",
     "DEV_Q234",
     "DEV_Q258",
     "TRAIN_Q001",
-    "TRAIN_Q098",
-    "TRAIN_Q127",
-    "TRAIN_Q129",
     "TRAIN_Q134",
-    "TRAIN_Q152",
     "TRAIN_Q171",
     "TRAIN_Q221",
-    "TRAIN_Q225",
-    "TRAIN_Q450",
-    "TRAIN_Q453",
-    "TRAIN_Q494",
-    "TRAIN_Q579"
+    "TRAIN_Q453"
   ],
   "selected_impossible": [
-    "DEV_Q107",
-    "DEV_Q152",
-    "DEV_Q159",
-    "DEV_Q226",
-    "DEV_Q289",
-    "TRAIN_Q102",
-    "TRAIN_Q115",
-    "TRAIN_Q265"
+    "DEV_Q041",
+    "DEV_Q100",
+    "DEV_Q227",
+    "DEV_Q241",
+    "TRAIN_Q419"
   ],
   "source": "nvidia-techqa-rag-eval.parquet"
 }

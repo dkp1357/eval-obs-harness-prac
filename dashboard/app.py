@@ -37,7 +37,7 @@ STATUS_COLORS = {
 
 
 async def api_call(method: str, path: str, **kwargs: Any) -> Any:
-    async with httpx.AsyncClient(base_url=API_URL, timeout=60) as client:
+    async with httpx.AsyncClient(base_url=API_URL, timeout=120) as client:
         response = await client.request(method, path, **kwargs)
         if response.status_code >= 400:
             detail: Any = response.text
@@ -48,7 +48,7 @@ async def api_call(method: str, path: str, **kwargs: Any) -> Any:
 
 
 async def api_bytes(path: str) -> bytes:
-    async with httpx.AsyncClient(base_url=API_URL, timeout=60) as client:
+    async with httpx.AsyncClient(base_url=API_URL, timeout=120) as client:
         response = await client.get(path)
         response.raise_for_status()
         return response.content
@@ -499,7 +499,14 @@ async def compare_page() -> None:
 
 
 def main() -> None:  # pragma: no cover
-    ui.run(host="0.0.0.0", port=8080, title="Eval & Observability Harness", show=False, reload=False)
+    ui.run(
+        host="0.0.0.0",
+        port=8080,
+        title="Eval & Observability Harness",
+        show=False,
+        reload=False,
+        response_timeout=60,
+    )
 
 
 if __name__ == "__main__":

@@ -20,7 +20,7 @@ class Settings(BaseSettings):
     database_url: str = "sqlite+aiosqlite:///./data/harness.db"
     data_dir: Path = Field(default=Path("data"))
     service_name: str = "eval-harness"
-    agent_timeout_seconds: float = 60.0
+    agent_timeout_seconds: float = 120.0
     max_429_retries: int = 5
     retry_base_seconds: float = 0.5
     retry_max_seconds: float = 20.0

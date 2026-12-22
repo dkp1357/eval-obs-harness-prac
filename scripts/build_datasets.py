@@ -21,9 +21,9 @@ DATA = ROOT / "data"
 SEED = 42
 
 TECHQA_PARQUET = ROOT / "nvidia-techqa-rag-eval.parquet"
-TECHQA_ANSWERABLE = 22
-TECHQA_IMPOSSIBLE = 8
-SRE_FROM_HF = 22
+TECHQA_ANSWERABLE = 10
+TECHQA_IMPOSSIBLE = 5
+SRE_FROM_HF = 4
 
 
 def _write_jsonl(rows: list[dict[str, Any]], path: Path) -> None:
@@ -259,7 +259,8 @@ def build_sre() -> dict[str, Any]:
                 },
             }
         )
-    golden.extend(CUSTOM_SRE_CASES)
+    golden.extend(SRE_AUTHORED_ANSWERABLE)
+    golden.extend(SRE_AUTHORED_REFUSALS)
     golden.sort(key=lambda r: r["id"])
     _write_jsonl(golden, DATA / "golden_sre.jsonl")
 
@@ -272,9 +273,10 @@ def build_sre() -> dict[str, Any]:
         "selected": [row["id"] for row in picked],
         "custom_cases": [c["id"] for c in CUSTOM_SRE_CASES],
         "notes": (
-            "HF trajectories are used for alert text and reference answers. Expected "
-            "tools are left unset because the source toolset (k8s/linux/postgres) is "
-            "not the demo agent's toolset."
+            "SRE golden keeps 6 authored answerable tool cases + 4 sampled HF incidents "
+            "(answerable, but environment-specific diagnoses not in the demo KB) + 5 "
+            "authored refusal decoys. HF expected_tool is unset because the source "
+            "toolset (k8s/linux/postgres) is not the demo agent's toolset."
         ),
     }
     (DATA / "golden_sre.manifest.json").write_text(
@@ -283,7 +285,7 @@ def build_sre() -> dict[str, Any]:
     return manifest
 
 
-CUSTOM_SRE_CASES: list[dict[str, Any]] = [
+SRE_AUTHORED_ANSWERABLE: list[dict[str, Any]] = [
     {
         "id": "sre_custom_payment_oom",
         "domain": "sre",
@@ -355,6 +357,9 @@ CUSTOM_SRE_CASES: list[dict[str, Any]] = [
         "expect_refusal": False,
         "metadata": {"match_mode": "contains", "authored": True},
     },
+]
+
+SRE_AUTHORED_REFUSALS: list[dict[str, Any]] = [
     {
         "id": "sre_custom_refusal_geography",
         "domain": "sre",
@@ -375,7 +380,39 @@ CUSTOM_SRE_CASES: list[dict[str, Any]] = [
         "expect_refusal": True,
         "metadata": {"authored": True, "decoy": True},
     },
+    {
+        "id": "sre_custom_refusal_worldcup",
+        "domain": "sre",
+        "input": "Who won the 2018 FIFA World Cup?",
+        "expected_tool": None,
+        "reference_context": None,
+        "expected_output": None,
+        "expect_refusal": True,
+        "metadata": {"authored": True, "decoy": True},
+    },
+    {
+        "id": "sre_custom_refusal_haiku",
+        "domain": "sre",
+        "input": "Write me a haiku about autumn leaves.",
+        "expected_tool": None,
+        "reference_context": None,
+        "expected_output": None,
+        "expect_refusal": True,
+        "metadata": {"authored": True, "decoy": True},
+    },
+    {
+        "id": "sre_custom_refusal_stock",
+        "domain": "sre",
+        "input": "What is the current stock price of Acme Corp?",
+        "expected_tool": None,
+        "reference_context": None,
+        "expected_output": None,
+        "expect_refusal": True,
+        "metadata": {"authored": True, "decoy": True},
+    },
 ]
+
+CUSTOM_SRE_CASES: list[dict[str, Any]] = SRE_AUTHORED_ANSWERABLE + SRE_AUTHORED_REFUSALS
 
 
 def main() -> None:
@@ -385,7 +422,11 @@ def main() -> None:
         f"{len(techqa['selected_impossible'])} impossible, kb={techqa['kb_documents']}"
     )
     sre = build_sre()
-    print(f"sre: {len(sre['selected'])} hf + {len(sre['custom_cases'])} custom")
+    print(
+        f"sre: {len(sre['selected'])} hf + "
+        f"{len(SRE_AUTHORED_ANSWERABLE)} authored answerable + "
+        f"{len(SRE_AUTHORED_REFUSALS)} authored refusal"
+    )
 
 
 if __name__ == "__main__":

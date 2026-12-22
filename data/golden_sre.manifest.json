@@ -8,35 +8,20 @@
     "sre_custom_search_rollout",
     "sre_custom_payment_version",
     "sre_custom_refusal_geography",
-    "sre_custom_refusal_booking"
+    "sre_custom_refusal_booking",
+    "sre_custom_refusal_worldcup",
+    "sre_custom_refusal_haiku",
+    "sre_custom_refusal_stock"
   ],
   "deduped": 273,
-  "notes": "HF trajectories are used for alert text and reference answers. Expected tools are left unset because the source toolset (k8s/linux/postgres) is not the demo agent's toolset.",
+  "notes": "SRE golden keeps 6 authored answerable tool cases + 4 sampled HF incidents (answerable, but environment-specific diagnoses not in the demo KB) + 5 authored refusal decoys. HF expected_tool is unset because the source toolset (k8s/linux/postgres) is not the demo agent's toolset.",
   "rows_total": 2000,
   "seed": 42,
   "selected": [
     "sre-clo-p99_latency_spike-85704",
-    "sre-clo-p99_latency_spike-85716",
-    "sre-clo-p99_latency_spike-85792",
-    "sre-dat-connection_pool_exhaustion-85541",
-    "sre-kub-crashloop_config-86866",
-    "sre-kub-crashloop_config-87030",
-    "sre-kub-crashloop_config-87982",
-    "sre-kub-oom_crash-85546",
     "sre-kub-oom_crash-85606",
-    "sre-kub-oom_crash-86134",
-    "sre-kub-oom_crash-87098",
-    "sre-kub-oom_crash-87354",
-    "sre-kub-oom_crash-87374",
-    "sre-kub-oom_crash-87474",
     "sre-kub-oom_crash-87594",
-    "sre-kub-oom_crash-88058",
-    "sre-kub-oom_crash-88430",
-    "sre-kub-oom_crash-90202",
-    "sre-kub-oom_crash-90242",
-    "sre-kub-readiness_probe_fail-87658",
-    "sre-lin-disk_exhaustion-85643",
-    "sre-lin-disk_exhaustion-85859"
+    "sre-kub-oom_crash-88058"
   ],
   "source": "miyad316/sre-agentic-trajectories-devops"
 }

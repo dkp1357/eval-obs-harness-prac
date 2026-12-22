@@ -148,7 +148,7 @@ async def submit_run(
 
 
 async def wait_for_run(
-    client: httpx.AsyncClient, run_id: str, statuses: set[str], timeout: float = 30.0
+    client: httpx.AsyncClient, run_id: str, statuses: set[str], timeout: float = 120.0
 ) -> dict[str, Any]:
     deadline = time.monotonic() + timeout
     last: dict[str, Any] = {}

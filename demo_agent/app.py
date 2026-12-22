@@ -52,7 +52,7 @@ def create_app(
             profiles=profiles,
             llm=llm,
             telemetry=telemetry,
-            fake_llm=cfg.fake_llm,
+            fake_llm=bool(cfg.fake_llm),
             default_top_k=cfg.default_top_k,
         )
         LOG.info(

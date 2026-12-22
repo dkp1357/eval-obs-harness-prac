@@ -37,10 +37,10 @@ def _committed(relative_glob: str) -> dict[Path, bytes]:
 def test_committed_golden_datasets_match_schema_and_manifests() -> None:
     techqa = load_dataset_file(DATA_DIR / "golden_techqa.jsonl")
     sre = load_dataset_file(DATA_DIR / "golden_sre.jsonl")
-    assert len(techqa) == 30
-    assert len(sre) == 30
-    assert len({c.id for c in techqa}) == 30
-    assert len({c.id for c in sre}) == 30
+    assert len(techqa) == 15
+    assert len(sre) == 15
+    assert len({c.id for c in techqa}) == 15
+    assert len({c.id for c in sre}) == 15
     assert all(c.id.startswith("techqa_") for c in techqa)
     assert all(c.domain == "techqa" for c in techqa)
     assert all(c.id.startswith("sre_") for c in sre)
@@ -48,8 +48,8 @@ def test_committed_golden_datasets_match_schema_and_manifests() -> None:
 
     answerable = [c for c in techqa if not c.expect_refusal]
     impossible = [c for c in techqa if c.expect_refusal]
-    assert len(answerable) == 22
-    assert len(impossible) == 8
+    assert len(answerable) == 10
+    assert len(impossible) == 5
     assert all(c.expected_tool == "search_kb" for c in answerable)
     assert all(c.expected_output and c.reference_context for c in answerable)
     assert all(c.expected_tool is None for c in impossible)
@@ -62,11 +62,11 @@ def test_committed_golden_datasets_match_schema_and_manifests() -> None:
         assert (kb_techqa / f"{stem}.md").is_file(), case.id
 
     custom = [c for c in sre if c.id.startswith("sre_custom_")]
-    assert len(custom) == 8
-    assert sum(1 for c in custom if c.expect_refusal) == 2
+    assert len(custom) == 11
+    assert sum(1 for c in custom if c.expect_refusal) == 5
     assert sum(1 for c in custom if not c.expect_refusal) == 6
     hf_cases = [c for c in sre if not c.id.startswith("sre_custom_")]
-    assert len(hf_cases) == 22
+    assert len(hf_cases) == 4
     assert all(c.expected_tool is None for c in hf_cases)
     assert all(c.expected_output for c in hf_cases)
 
@@ -156,7 +156,7 @@ def test_sre_selection_is_deterministic_with_fake_source(
         manifest = builder.build_sre()
         assert manifest["rows_total"] == 40
         assert manifest["deduped"] == 39
-        assert len(manifest["selected"]) == 22
+        assert len(manifest["selected"]) == 4
         outputs.append(
             {p.relative_to(target): p.read_bytes() for p in target.rglob("*") if p.is_file()}
         )
@@ -167,7 +167,7 @@ def test_sre_selection_is_deterministic_with_fake_source(
     assert outputs[0] == outputs[1]
     assert set(outputs[0]) == {Path("golden_sre.jsonl"), Path("golden_sre.manifest.json")}
     generated = load_dataset_file(tmp_path / "first" / "golden_sre.jsonl")
-    assert len(generated) == 30
+    assert len(generated) == 15
 
 
 def test_cli_validate_accepts_committed_golden_files(

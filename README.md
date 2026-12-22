@@ -149,8 +149,8 @@ Datasets are JSONL or CSV. Required fields: `id`, `input`. Optional fields: `dom
 
 Committed golden datasets:
 
-- `data/golden_techqa.jsonl` — 30 cases: 22 answerable + 8 impossible, sourced from `nvidia-techqa-rag-eval.parquet`. Answerable cases expect `search_kb`; impossible cases expect refusal.
-- `data/golden_sre.jsonl` — 30 cases: 22 sampled from Hugging Face `miyad316/sre-agentic-trajectories-devops` plus 8 authored cases (6 answerable exercising `fetch_service_logs`/`check_deploy_status` and 2 refusal decoys). HF-derived cases intentionally leave `expected_tool` unset because their source tool names (`k8s_*`, `linux_*`) do not map to the demo agent's tool surface; they are graded on answer quality only.
+- `data/golden_techqa.jsonl` — 15 cases: 10 answerable + 5 impossible, sourced from `nvidia-techqa-rag-eval.parquet`. Answerable cases expect `search_kb`; impossible cases expect refusal.
+- `data/golden_sre.jsonl` — 15 cases: 4 sampled from Hugging Face `miyad316/sre-agentic-trajectories-devops` plus 11 authored cases (6 answerable exercising `fetch_service_logs`/`check_deploy_status` and 5 refusal decoys). HF-derived cases intentionally leave `expected_tool` unset because their source tool names (`k8s_*`, `linux_*`) do not map to the demo agent's tool surface; they are graded on answer quality only.
 - Manifests: `data/golden_techqa.manifest.json`, `data/golden_sre.manifest.json` record seed 42, selected IDs, and selection counts.
 - Demo KB: `data/kb/techqa/` (496 generated markdown docs) and `data/kb/sre/` (8 runbooks); SRE service/log/deploy fixtures live in `data/fixtures/sre/services.yaml`.
 
@@ -175,8 +175,8 @@ The source parquet is gitignored and not shipped in the Docker build; committed 
 
 With the deterministic extractive path (no `GROQ_API_KEY`, hashing embedder), the committed goldens are a modest baseline, not a tuned SOTA result:
 
-- **TechQA**: 10/30 pass. Tool selection/args 22/22; refusal 4/8; output accuracy 7/22; citation grounding 16/22; semantic 7/22. Retrieval misses and extractive answer selection limit answer quality.
-- **SRE**: 8/30 pass. Authored answerable cases 6/6 and refusals 2/2 pass; the 22 HF-derived incidents expect environment-specific telemetry diagnoses whose facts are not in the demo KB, so the extractive agent refuses or misses them.
+- **TechQA**: 4/15 pass. Tool selection/args 10/10; refusal 0/5; output accuracy 4/10; citation grounding 8/10; semantic 4/10. Retrieval misses and extractive answer selection limit answer quality.
+- **SRE**: 11/15 pass. Authored answerable cases 6/6 and refusals 5/5 pass; the 4 HF-derived incidents expect environment-specific telemetry diagnoses whose facts are not in the demo KB, so the extractive agent refuses or misses them.
 
 This is the intended "no paid dependencies" baseline; tests assert behavior, not a high pass rate. Configure a real LLM key and/or install the `agent` extra with `sentence-transformers` for stronger results.
 
@@ -200,7 +200,7 @@ Harness (`HARNESS_*` env vars or `.env`):
 | --- | --- |
 | `HARNESS_DATABASE_URL` | `sqlite+aiosqlite:///./data/harness.db` |
 | `HARNESS_DATA_DIR` | `data` |
-| `HARNESS_AGENT_TIMEOUT_SECONDS` | `60` |
+| `HARNESS_AGENT_TIMEOUT_SECONDS` | `120` |
 | `HARNESS_MAX_429_RETRIES` | `5` |
 | `HARNESS_RETRY_BASE_SECONDS` / `HARNESS_RETRY_MAX_SECONDS` | `0.5` / `20` |
 | `HARNESS_DEFAULT_AGENT_ENDPOINT` | `http://localhost:8001/invoke` |
@@ -247,4 +247,4 @@ docker-compose.yml      PLTG stack + services + optional postgres profile
 
 - No GitHub Actions/CI workflow is included yet (deliberately deferred).
 - CI-style multi-worker harness deployment is out of scope for the in-process manager; use one API worker.
-- Golden datasets are small evaluation slices (30 cases each), intended for harness/observability demonstration rather than benchmark claims.
+- Golden datasets are small evaluation slices (15 cases each: 10 answerable + 5 refusal/impossible), intended for harness/observability demonstration rather than benchmark claims.

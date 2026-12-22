@@ -14,6 +14,7 @@ import asyncio
 import json
 import logging
 import re
+import threading
 import zlib
 from dataclasses import dataclass
 from itertools import pairwise
@@ -255,6 +256,7 @@ class HybridRetriever:
         self.telemetry = telemetry
         self._encoder: Any = None
         self._reranker: Any = None
+        self._init_lock = threading.Lock()
         self._indexes: dict[str, _DomainIndex] = {}
         by_domain: dict[str, list[Chunk]] = {}
         for chunk in chunks:
@@ -281,24 +283,28 @@ class HybridRetriever:
 
     def _get_encoder(self) -> Any:
         if self._encoder is None:
-            try:
-                from sentence_transformers import SentenceTransformer
+            with self._init_lock:
+                if self._encoder is None:
+                    try:
+                        from sentence_transformers import SentenceTransformer
 
-                self._encoder = SentenceTransformer(self.dense_model)
-            except Exception:
-                LOG.info("sentence-transformers unavailable; using hashing embedder")
-                self._encoder = HashingEmbedder()
+                        self._encoder = SentenceTransformer(self.dense_model)
+                    except Exception:
+                        LOG.info("sentence-transformers unavailable; using hashing embedder")
+                        self._encoder = HashingEmbedder()
         return self._encoder
 
     def _get_reranker(self) -> Any:
         if self._reranker is None and self.rerank_enabled:
-            try:
-                from sentence_transformers import CrossEncoder
+            with self._init_lock:
+                if self._reranker is None:
+                    try:
+                        from sentence_transformers import CrossEncoder
 
-                self._reranker = CrossEncoder(self.rerank_model)
-            except Exception:
-                LOG.info("cross-encoder unavailable; skipping rerank")
-                self._reranker = False
+                        self._reranker = CrossEncoder(self.rerank_model)
+                    except Exception:
+                        LOG.info("cross-encoder unavailable; skipping rerank")
+                        self._reranker = False
         return self._reranker or None
 
     def _dense_matrix(self, domain: str) -> np.ndarray | None:
