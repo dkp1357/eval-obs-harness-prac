@@ -86,7 +86,7 @@ def _metric_text(value: Any, digits: int = 3) -> str:
 
 
 # --------------------------------------------------------------------- home
-@ui.page("/")
+@ui.page("/", response_timeout=60)
 async def index_page() -> None:
     _shell()
 
@@ -242,7 +242,7 @@ async def index_page() -> None:
 
 
 # -------------------------------------------------------------- run detail
-@ui.page("/runs/{run_id}")
+@ui.page("/runs/{run_id}", response_timeout=60)
 async def run_detail_page(run_id: str) -> None:
     _shell()
     state: dict[str, Any] = {"fingerprint": None}
@@ -422,7 +422,7 @@ async def run_detail_page(run_id: str) -> None:
 
 
 # ------------------------------------------------------------------ compare
-@ui.page("/compare")
+@ui.page("/compare", response_timeout=60)
 async def compare_page() -> None:
     _shell()
     with ui.column().classes("w-full max-w-7xl mx-auto p-4 gap-4"):
@@ -505,7 +505,6 @@ def main() -> None:  # pragma: no cover
         title="Eval & Observability Harness",
         show=False,
         reload=False,
-        response_timeout=60,
     )
 
 
