@@ -27,3 +27,6 @@ data/runs/
 
 # Local source dataset used by scripts/build_datasets.py
 /nvidia-techqa-rag-eval.parquet
+
+# notes
+notes/

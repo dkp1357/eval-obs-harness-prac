@@ -12,7 +12,6 @@ Design choices that shape the repo:
 
 - **Zero paid dependencies out of the box.** The demo agent detects a missing `GROQ_API_KEY` and runs in deterministic extractive fake-LLM mode using a hashing embedder. When `sentence-transformers` is installed it uses real dense embeddings and an optional cross-encoder reranker instead.
 - **Telemetry labels stay low-cardinality.** Metric labels are limited to `agent`, `domain`, `model`, `tool_name`, `status`, and `kind`. IDs (`run_id`, `case_id`, `trace_id`) live in logs and span attributes, not metric labels.
-- **Trunk-based friendly.** Golden datasets and demo knowledge bases are committed; runtime state (`data/runs/`, SQLite DB) is ignored.
 
 ## Quickstart
 
