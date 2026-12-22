@@ -135,7 +135,7 @@ A whole case passes only when every applicable grade passes. `metadata.match_mod
 
 ### Telemetry
 
-Set `OTEL_EXPORTER_OTLP_ENDPOINT` to export; when unset, spans/metrics exist locally but are not exported.
+Set `OTEL_EXPORTER_OTLP_ENDPOINT` to export; when unset, spans/metrics exist locally but are not exported. `OTEL_EXPORTER_OTLP_PROTOCOL` selects the transport: `http/protobuf` (default, e.g. `http://localhost:4318`) or `grpc` (e.g. `http://localhost:4317`).
 
 - **Traces**: `eval.case` → `agent_invoke` → agent `agent_request` → `tool_call` / `bm25_search` / `embed_query` / `rrf_merge` / `rerank`. `traceparent` is injected by the harness and continued by the demo agent (the agent's runs carry `trace_id`, shown as a Grafana/Tempo deep link in the dashboard).
 - **Metrics**: `eval_tokens_consumed_total`, `eval_rate_limit_wait_seconds`, `eval_429_retries_total`, `eval_context_overflow_total`, `agent_steps_per_task`, `tool_calls_total`, `tool_call_error_rate`, `eval_case_duration_seconds`, `eval_pass_rate`, `eval_context_utilization`. Labels are low-cardinality only (`agent`, `domain`, `model`, `tool_name`, `status`, `kind`).

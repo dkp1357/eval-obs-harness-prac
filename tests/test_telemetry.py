@@ -76,3 +76,25 @@ def test_telemetry_is_disabled_without_endpoint(monkeypatch) -> None:
     with telemetry.span("noop"):
         assert telemetry.current_trace_id() is not None
     telemetry.shutdown()
+
+
+def test_otlp_protocol_selection(monkeypatch) -> None:
+    from eval_obs_harness.telemetry import _otlp_protocol
+
+    monkeypatch.setenv("OTEL_EXPORTER_OTLP_PROTOCOL", "grpc")
+    assert _otlp_protocol() == "grpc"
+    monkeypatch.setenv("OTEL_EXPORTER_OTLP_PROTOCOL", "http/protobuf")
+    assert _otlp_protocol() == "http/protobuf"
+    monkeypatch.delenv("OTEL_EXPORTER_OTLP_PROTOCOL", raising=False)
+    assert _otlp_protocol() == "http/protobuf"
+    monkeypatch.setenv("OTEL_EXPORTER_OTLP_PROTOCOL", "bogus")
+    assert _otlp_protocol() == "http/protobuf"
+
+
+def test_otlp_exporter_classes_match_protocol() -> None:
+    from eval_obs_harness.telemetry import _exporter_classes
+
+    grpc_classes = _exporter_classes("grpc")
+    assert all(".proto.grpc." in cls.__module__ for cls in grpc_classes)
+    http_classes = _exporter_classes("http/protobuf")
+    assert all(".proto.http." in cls.__module__ for cls in http_classes)

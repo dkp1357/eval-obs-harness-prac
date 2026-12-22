@@ -73,6 +73,48 @@ def configure_stdout_logging(level: int = logging.INFO) -> None:
     logging.getLogger("httpx").setLevel(logging.WARNING)
 
 
+def _otlp_protocol() -> str:
+    """Return the OTLP transport requested by ``OTEL_EXPORTER_OTLP_PROTOCOL``."""
+    raw = os.environ.get("OTEL_EXPORTER_OTLP_PROTOCOL", "http/protobuf").strip().lower()
+    if raw in {"http", "http/protobuf"}:
+        return "http/protobuf"
+    if raw in {"grpc", "grpcs"}:
+        return "grpc"
+    LOG.warning(
+        "unsupported OTEL_EXPORTER_OTLP_PROTOCOL=%r; falling back to http/protobuf",
+        raw,
+        extra={"event": "otlp_protocol_fallback"},
+    )
+    return "http/protobuf"
+
+
+def _exporter_classes(protocol: str) -> tuple[Any, Any, Any]:
+    """Import the (span, metric, log) exporter classes for a protocol."""
+    if protocol == "grpc":
+        from opentelemetry.exporter.otlp.proto.grpc.log_exporter import (
+            OTLPLogExporter as GrpcLogExporter,
+        )
+        from opentelemetry.exporter.otlp.proto.grpc.metric_exporter import (
+            OTLPMetricExporter as GrpcMetricExporter,
+        )
+        from opentelemetry.exporter.otlp.proto.grpc.trace_exporter import (
+            OTLPSpanExporter as GrpcSpanExporter,
+        )
+
+        return GrpcSpanExporter, GrpcMetricExporter, GrpcLogExporter
+    from opentelemetry.exporter.otlp.proto.http.log_exporter import (
+        OTLPLogExporter as HttpLogExporter,
+    )
+    from opentelemetry.exporter.otlp.proto.http.metric_exporter import (
+        OTLPMetricExporter as HttpMetricExporter,
+    )
+    from opentelemetry.exporter.otlp.proto.http.trace_exporter import (
+        OTLPSpanExporter as HttpSpanExporter,
+    )
+
+    return HttpSpanExporter, HttpMetricExporter, HttpLogExporter
+
+
 def _configure_exporters(service_name: str) -> tuple[Any, Any, Any]:
     """Build SDK providers; attach OTLP exporters only when an endpoint is set."""
     from opentelemetry.sdk.logs import LoggerProvider
@@ -80,7 +122,8 @@ def _configure_exporters(service_name: str) -> tuple[Any, Any, Any]:
     from opentelemetry.sdk.trace import TracerProvider
     from opentelemetry.sdk.trace.export import BatchSpanProcessor
 
-    endpoint = os.environ.get("OTEL_EXPORTER_OTLP_ENDPOINT") or None
+    endpoint = (os.environ.get("OTEL_EXPORTER_OTLP_ENDPOINT") or "").strip() or None
+    protocol = _otlp_protocol()
     resource = Resource.create(
         {
             "service.name": service_name,
@@ -94,27 +137,46 @@ def _configure_exporters(service_name: str) -> tuple[Any, Any, Any]:
     logger_provider = LoggerProvider(resource=resource)
 
     if endpoint:
-        from opentelemetry.exporter.otlp.proto.http.log_exporter import OTLPLogExporter
-        from opentelemetry.exporter.otlp.proto.http.metric_exporter import OTLPMetricExporter
-        from opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExporter
-
         base = endpoint.rstrip("/")
+        try:
+            span_exporter_cls, metric_exporter_cls, log_exporter_cls = _exporter_classes(protocol)
+        except ImportError:
+            LOG.warning(
+                "OTLP %s exporter unavailable; falling back to http/protobuf",
+                protocol,
+                extra={"event": "otlp_protocol_fallback"},
+            )
+            protocol = "http/protobuf"
+            span_exporter_cls, metric_exporter_cls, log_exporter_cls = _exporter_classes(protocol)
+
+        if protocol == "grpc":
+            if not base.startswith(("http://", "https://", "grpc://", "grpcs://")):
+                base = f"http://{base}"
+            trace_endpoint = metric_endpoint = log_endpoint = base
+        else:
+            trace_endpoint = f"{base}/v1/traces"
+            metric_endpoint = f"{base}/v1/metrics"
+            log_endpoint = f"{base}/v1/logs"
+
         tracer_provider.add_span_processor(
-            BatchSpanProcessor(OTLPSpanExporter(endpoint=f"{base}/v1/traces"))
+            BatchSpanProcessor(span_exporter_cls(endpoint=trace_endpoint))
         )
         meter_provider = MeterProvider(
             resource=resource,
             metric_readers=[
                 PeriodicExportingMetricReader(
-                    OTLPMetricExporter(endpoint=f"{base}/v1/metrics"),
+                    metric_exporter_cls(endpoint=metric_endpoint),
                     export_interval_millis=5000,
                 )
             ],
         )
         logger_provider.add_log_record_processor(
-            BatchLogRecordProcessor(OTLPLogExporter(endpoint=f"{base}/v1/logs"))
+            BatchLogRecordProcessor(log_exporter_cls(endpoint=log_endpoint))
         )
-        LOG.info("OTLP export enabled", extra={"event": "otlp_enabled", "detail": base})
+        LOG.info(
+            "OTLP export enabled",
+            extra={"event": "otlp_enabled", "detail": f"{protocol} {base}"},
+        )
 
     return tracer_provider, meter_provider, logger_provider
 
@@ -165,7 +227,7 @@ class Telemetry:
             self.meter_provider = meter_provider
         self.tracer = self.tracer_provider.get_tracer(service_name)
         self.meter = self.meter_provider.get_meter(service_name)
-        self.enabled = os.environ.get("OTEL_EXPORTER_OTLP_ENDPOINT") is not None
+        self.enabled = bool((os.environ.get("OTEL_EXPORTER_OTLP_ENDPOINT") or "").strip())
 
         self.tokens_counter: Counter = self.meter.create_counter(
             "eval_tokens_consumed_total", description="Tokens consumed per run"
